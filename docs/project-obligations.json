@@ -1,0 +1,69 @@
+{
+  "schema": "project-obligations-v1",
+  "covered_documents": [
+    "AGENTS.md",
+    "README.md",
+    "ROADMAP.md",
+    "docs/l4-partial-replay.md",
+    "docs/l5-assay-evolution-lab.md"
+  ],
+  "obligations": [
+    {
+      "id": "FACTORY-FROZEN-CORE",
+      "status": "verified",
+      "source_docs": ["AGENTS.md", "README.md", "ROADMAP.md"],
+      "code_paths": [
+        "factory_core/__init__.py",
+        "factory_core/architecture.py",
+        "factory_core/attestation.py",
+        "factory_core/evaluation.py",
+        "factory_core/result.py",
+        "factory_core/semantic.py",
+        "factory_core/task.py",
+        "factory_core/typed_plan.py",
+        "factory_core/workflow.py",
+        "factory_adapter/doc_binding.py",
+        "factory_adapter/pilot_runner.py"
+      ],
+      "test_paths": [
+        "tests/blackbox/test_research_matrix_rt01_rt15.py",
+        "tests/whitebox/test_replay_and_evolution_whitebox.py"
+      ],
+      "depends_on": []
+    },
+    {
+      "id": "FACTORY-L4-PARTIAL-REPLAY",
+      "status": "verified",
+      "source_docs": ["docs/l4-partial-replay.md", "README.md", "ROADMAP.md"],
+      "code_paths": [
+        "factory_replay/__init__.py",
+        "factory_replay/checkpoint.py",
+        "factory_replay/reconciler.py",
+        "factory_replay/diagnoser.py",
+        "factory_replay/replay_runner.py",
+        "factory_replay/metrics.py"
+      ],
+      "test_paths": [
+        "tests/blackbox/test_research_matrix_rt01_rt15.py",
+        "tests/whitebox/test_replay_and_evolution_whitebox.py"
+      ],
+      "depends_on": ["FACTORY-FROZEN-CORE"]
+    },
+    {
+      "id": "FACTORY-L5-ASSAY-EVOLUTION",
+      "status": "verified",
+      "source_docs": ["docs/l5-assay-evolution-lab.md", "README.md", "ROADMAP.md"],
+      "code_paths": [
+        "factory_evolution/__init__.py",
+        "factory_evolution/locator.py",
+        "factory_evolution/paired_eval.py",
+        "factory_evolution/admission_gate.py"
+      ],
+      "test_paths": [
+        "tests/blackbox/test_research_matrix_rt01_rt15.py",
+        "tests/whitebox/test_replay_and_evolution_whitebox.py"
+      ],
+      "depends_on": ["FACTORY-FROZEN-CORE"]
+    }
+  ]
+}

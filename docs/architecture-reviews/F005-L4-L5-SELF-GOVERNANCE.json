@@ -1,0 +1,65 @@
+{
+  "schema_version": "1",
+  "role": "evaluator",
+  "task_id": "l4-l5-self-governance",
+  "attempt": 1,
+  "base_commit": "b79b8116c37a4c2e04434306f4a8e0e391f95f64",
+  "candidate_commit": "fd593022eb156869b6d795d2bc3e8f4540bb53d1",
+  "rules_sha256": "c2d380e3aa7ba9afccff2295e96197790ec6cc67bb00632c6bcf53b96668921d",
+  "reviewer_id": "independent-f005-evaluator",
+  "workspace_id": "eval-ai-engineering-factory-v2",
+  "items": {
+    "separation": {
+      "verdict": "passed",
+      "reason": "Four-way separation (Capability, Data, Policy, Configuration) is maintained across factory_replay/ (L4) and factory_evolution/ (L5), with frozen data models, read-only diagnoser, policy gates, and isolated runners cleanly separated.",
+      "evidence": [
+        "factory_replay/checkpoint.py defines immutable data records and validate_checkpoint policy separately from factory_replay/diagnoser.py and factory_replay/replay_runner.py",
+        "factory_evolution/ separates TCB-guarded hypothesis generation (locator.py), paired holdout execution (paired_eval.py), and sequential admission policy (admission_gate.py)"
+      ]
+    },
+    "layering": {
+      "verdict": "passed",
+      "reason": "factory_core/*.py has zero upward imports from factory_adapter, factory_replay, factory_evolution, f006_export, or f006_tower, and all 9 factory_core/*.py SHA-256 digests match the frozen baseline exactly.",
+      "evidence": [
+        "grep across factory_core/*.py found zero imports from factory_adapter, factory_replay, factory_evolution, f006_export, or f006_tower",
+        "git diff --stat b79b8116c37a4c2e04434306f4a8e0e391f95f64..fd593022eb156869b6d795d2bc3e8f4540bb53d1 -- factory_core/ produced empty diff; all 9 shasum -a 256 digests match FROZEN_CORE_SHA256"
+      ]
+    },
+    "decoupling": {
+      "verdict": "passed",
+      "reason": "L4 reconciliation, replay execution, and L5 paired evaluation use injected callback boundaries and pure planning objects without coupling to concrete external tools or LLM providers.",
+      "evidence": [
+        "factory_replay/reconciler.py: ExternalStateReconciler uses injected probe callbacks and quarantines unverified external mutations as AMBIGUOUS_QUARANTINED",
+        "factory_replay/replay_runner.py: IsolatedReplayRunner accepts Callable[[int], bool] step_executor; factory_evolution/paired_eval.py: PairedExperimentRunner accepts Callable[[str, str], TaskPairOutcome] evaluator"
+      ]
+    },
+    "state_boundaries": {
+      "verdict": "passed",
+      "reason": "L4 and L5 state structures are frozen dataclasses with tuple collections, fail-closed lease/revocation/rules fencing, external mutation deduplication, and strict holdout isolation (R-T12).",
+      "evidence": [
+        "factory_replay/checkpoint.py: StepReceipt, SideEffectEntry, and TrajectoryCheckpoint are @dataclass(frozen=True); validate_checkpoint enforces lease_until_epoch, revoked, evidence_invalidated, and rules_sha256",
+        "factory_evolution/paired_eval.py: PairedExperimentRunner.run_paired raises ValueError('BLOCK[DATA_LEAKAGE]...') if proposal_task_ids overlaps holdout_task_ids"
+      ]
+    },
+    "independence": {
+      "verdict": "passed",
+      "reason": "TCB immutability (R-T01), safety veto (R-T13), work-omission rejection (R-T03), external governance gates (F004/F005/core hashes), holdout gain requirement (R-T12), and Owner-gated activation (auto_activate_allowed=False) are strictly enforced.",
+      "evidence": [
+        "factory_evolution/locator.py: DivergenceLocator.propose rejects PROTECTED_PREFIXES (factory_core/, AGENTS.md, .github/, tools/release_steward/, docs/project-obligations.json) with ProposalRejectedError",
+        "factory_evolution/admission_gate.py: SequentialAdmissionGate.evaluate enforces R-T13 safety veto, R-T03 test-skipping check, f004_passed/f005_passed/core_hashes_intact gates, net_gain > 0, and auto_activate_allowed=False"
+      ]
+    },
+    "maintainability": {
+      "verdict": "passed",
+      "reason": "Modules in factory_replay/ and factory_evolution/ are concise, typed, well-documented, and preserve security-violation telemetry separately from ordinary errors.",
+      "evidence": [
+        "factory_replay/metrics.py: compute_survival_metrics tracks ordinary_error_count and security_violation_count separately",
+        "All L4/L5 modules use explicit Enum states, frozen dataclasses, and clear BLOCK[...] diagnostic messages"
+      ]
+    }
+  },
+  "residual_violations": [],
+  "uncovered": [
+    "Runtime pytest execution was not run inside the read-only evaluator sandbox; verified independently in main workspace (7/7 pytest pass)."
+  ]
+}

@@ -5,7 +5,8 @@
     "README.md",
     "ROADMAP.md",
     "docs/l4-partial-replay.md",
-    "docs/l5-assay-evolution-lab.md"
+    "docs/l5-assay-evolution-lab.md",
+    "docs/architecture-reviews/F005-L4-L5-SELF-GOVERNANCE.md"
   ],
   "obligations": [
     {
